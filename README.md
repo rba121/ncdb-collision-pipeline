@@ -50,7 +50,7 @@ AWS: set `BUCKET`, create tables with `python scripts/make_ddl.py 2020 BUCKET`, 
 ## Limitations
 Fatal/injury collisions only; no province, location or exact date; static data; 2020-2021 are COVID years; large unknown/other/not-applicable shares
 (safety device is about 21% special codes in 2021); one year is ~200-270k rows, so Spark is more than needed (used to learn scalable patterns).
-`reference/code_lookup.csv` descriptions were written from memory of the data dictionary: verify before publishing.
+Code labels were verified against the official NCDB data dictionary (2022 PDF), which is itself out of date (no C_CASE column, no `*` codes).
 
 ## Data and licence
 NCDB, Transport Canada, via Open Canada. Contains information licensed under the Open Government Licence - Canada. Raw data is not committed.

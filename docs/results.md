@@ -31,25 +31,25 @@ Highest five hours:
 
 ## 3. Persons killed by road user type
 
-| user_type_label         |   person_records |   injured |   killed |   pct_killed |
-|:------------------------|-----------------:|----------:|---------:|-------------:|
-| Motor vehicle driver    |           427122 |    214482 |     2541 |         0.59 |
-| Pedestrian              |            31994 |     25930 |      908 |         2.84 |
-| Motor vehicle passenger |           145398 |     76671 |      835 |         0.57 |
-| Motorcyclist            |            17646 |     15742 |      659 |         3.73 |
-| Unknown                 |            39488 |      7695 |      197 |         0.5  |
-| Bicyclist               |            13826 |     13098 |      136 |         0.98 |
+| user_type_label              |   person_records |   injured |   killed |   pct_killed |
+|:-----------------------------|-----------------:|----------:|---------:|-------------:|
+| Motor vehicle driver         |           427122 |    214482 |     2541 |         0.59 |
+| Pedestrian                   |            31994 |     25930 |      908 |         2.84 |
+| Motor vehicle passenger      |           145398 |     76671 |      835 |         0.57 |
+| Motorcyclist                 |            17646 |     15742 |      659 |         3.73 |
+| Not stated / other / unknown |            39488 |      7695 |      197 |         0.5  |
+| Bicyclist                    |            13826 |     13098 |      136 |         0.98 |
 
 ## 4. Share of records with unknown age, by road user type
 
-| user_type_label         |   pct_age_unknown |
-|:------------------------|------------------:|
-| Unknown                 |              53.3 |
-| Pedestrian              |              10.9 |
-| Motor vehicle passenger |               6.6 |
-| Bicyclist               |               4.2 |
-| Motor vehicle driver    |               2.7 |
-| Motorcyclist            |               1.9 |
+| user_type_label              |   pct_age_unknown |
+|:-----------------------------|------------------:|
+| Not stated / other / unknown |              53.3 |
+| Pedestrian                   |              10.9 |
+| Motor vehicle passenger      |               6.6 |
+| Bicyclist                    |               4.2 |
+| Motor vehicle driver         |               2.7 |
+| Motorcyclist                 |               1.9 |
 
 ## 5. Reconciliation and killed persons per year
 

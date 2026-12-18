@@ -47,5 +47,5 @@ vehicles with no injured/fatal person do not appear in this person-level file; h
 `vehicle_ref_unlisted_or_zero` (V_ID `*` or `0`).
 
 ## Unverified
-- Descriptions in reference/code_lookup.csv come from memory of the NCDB dictionary; verify against the official PDF.
+- Lookup labels and validation domains were verified against the official data dictionary PDF. The dictionary does not list `*`/`**`, `V_ID` 0, or the C_CASE column, which confirms those are undocumented.
 - Killed persons per year (see results.md) have not been compared with Transport Canada published totals.

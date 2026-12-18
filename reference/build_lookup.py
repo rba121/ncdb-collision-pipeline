@@ -1,6 +1,5 @@
 """Build reference/code_lookup.csv for the three fields the analytics tables label.
-Descriptions are written from the NCDB data dictionary as I know it. VERIFY each line against
-the official dictionary PDF before you publish (see docs/data-rules.md)."""
+Verified line by line against the official NCDB Data Dictionary PDF (Open Canada, published 2022-02-23)."""
 import csv
 ROWS = [
  ("C_WTHR","1","Clear and sunny"),("C_WTHR","2","Overcast, cloudy but no precipitation"),

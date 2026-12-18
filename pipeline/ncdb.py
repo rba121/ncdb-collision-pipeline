@@ -164,6 +164,9 @@ def collisions_by_conditions(collisions, lookup):
 
 def persons_by_user_age(persons, lookup):
     d = with_label(persons, lookup, "P_USER", "user_type", "user_type_label")
+    # dictionary: P_USER code U = "Not stated / Other / Unknown"
+    d = d.withColumn("user_type_label", F.when(F.col("user_type_status") == "unknown",
+                     F.lit("Not stated / other / unknown")).otherwise(F.col("user_type_label")))
     band = (F.when(F.col("age").isNull(), "Unknown").when(F.col("age") <= 15, "00-15")
             .when(F.col("age") <= 24, "16-24").when(F.col("age") <= 44, "25-44")
             .when(F.col("age") <= 64, "45-64").otherwise("65+"))
