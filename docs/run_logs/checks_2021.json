@@ -1,0 +1,104 @@
+[
+  {
+    "check": "collisions_unique_case",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "vehicles_unique_key",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "persons_unique_key",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "orphan_persons",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "orphan_vehicles",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "month_out_of_range",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "hour_out_of_range",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "severity_values",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "age_cast_failures",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "vehicles_declared_cast_failures",
+    "level": "CRITICAL",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "fatal_collision_without_fatal_person",
+    "level": "WARN",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "nonfatal_collision_with_fatal_person",
+    "level": "WARN",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "vehicles_declared_conflict",
+    "level": "WARN",
+    "result": 0,
+    "verdict": "PASS"
+  },
+  {
+    "check": "vehicles_declared_vs_observed",
+    "level": "WARN",
+    "result": 572,
+    "verdict": "WARN"
+  },
+  {
+    "check": "real_key_duplicates",
+    "level": "WARN",
+    "result": 113,
+    "verdict": "WARN"
+  },
+  {
+    "check": "vehicle_ref_unlisted_or_zero",
+    "level": "WARN",
+    "result": 16,
+    "verdict": "WARN"
+  },
+  {
+    "check": "safety_device_unknown_over_20pct",
+    "level": "WARN",
+    "result": 0,
+    "verdict": "PASS"
+  }
+]

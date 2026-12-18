@@ -1,0 +1,11 @@
+.venv/
+data/*
+!data/incoming/
+data/incoming/*
+!data/incoming/.gitkeep
+*.env
+.env
+.aws/
+__pycache__/
+.pytest_cache/
+spark-warehouse/

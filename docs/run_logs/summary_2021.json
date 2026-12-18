@@ -1,0 +1,84 @@
+{
+  "year": "2021",
+  "source_rows": 204428,
+  "rejected_rows": 0,
+  "accepted_rows": 204428,
+  "pct_accepted": 100.0,
+  "collisions": 83590,
+  "vehicles": 156293,
+  "persons": 204428,
+  "reject_reasons": {},
+  "status_rates_pct": {
+    "collision_month": {
+      "unknown": 0.01
+    },
+    "collision_weekday": {
+      "unknown": 0.01
+    },
+    "collision_hour": {
+      "unknown": 0.81
+    },
+    "vehicles_declared": {
+      "unknown": 0.01
+    },
+    "configuration": {
+      "unknown": 3.8,
+      "other": 5.67
+    },
+    "roadway_config": {
+      "unknown": 5.66,
+      "other": 4.13
+    },
+    "weather": {
+      "unknown": 1.42,
+      "other": 0.15
+    },
+    "road_surface": {
+      "unknown": 0.94,
+      "other": 2.83
+    },
+    "road_alignment": {
+      "unknown": 5.35,
+      "other": 0.12
+    },
+    "traffic_control": {
+      "unknown": 5.41,
+      "other": 1.58
+    },
+    "vehicle_type": {
+      "unknown": 0.96,
+      "other": 0.46,
+      "not_applicable": 4.68
+    },
+    "model_year": {
+      "unknown": 6.4,
+      "not_applicable": 5.34
+    },
+    "sex": {
+      "unknown": 4.77,
+      "not_applicable": 0.83
+    },
+    "age": {
+      "unknown": 5.52,
+      "not_applicable": 0.92
+    },
+    "seat_position": {
+      "unknown": 1.46,
+      "other": 1.15,
+      "not_applicable": 0.97
+    },
+    "injury_severity": {
+      "unknown": 2.98,
+      "not_applicable": 2.56
+    },
+    "safety_device": {
+      "unknown": 11.87,
+      "other": 1.25,
+      "not_applicable": 7.93
+    },
+    "user_type": {
+      "unknown": 5.14
+    }
+  },
+  "status": "SUCCESS"
+}

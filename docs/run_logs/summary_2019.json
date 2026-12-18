@@ -1,0 +1,75 @@
+{
+  "year": "2019",
+  "source_rows": 272301,
+  "rejected_rows": 0,
+  "accepted_rows": 272301,
+  "pct_accepted": 100.0,
+  "collisions": 105782,
+  "vehicles": 201994,
+  "persons": 272301,
+  "reject_reasons": {},
+  "status_rates_pct": {
+    "collision_hour": {
+      "unknown": 0.79
+    },
+    "configuration": {
+      "unknown": 3.08,
+      "other": 5.72
+    },
+    "roadway_config": {
+      "unknown": 5.44,
+      "other": 3.16
+    },
+    "weather": {
+      "unknown": 1.3,
+      "other": 0.23
+    },
+    "road_surface": {
+      "unknown": 0.85,
+      "other": 3.76
+    },
+    "road_alignment": {
+      "unknown": 5.05,
+      "other": 0.21
+    },
+    "traffic_control": {
+      "unknown": 5.03,
+      "other": 1.59
+    },
+    "vehicle_type": {
+      "unknown": 0.59,
+      "other": 0.38,
+      "not_applicable": 4.81
+    },
+    "model_year": {
+      "unknown": 4.09,
+      "not_applicable": 5.2
+    },
+    "sex": {
+      "unknown": 5.8,
+      "not_applicable": 0.21
+    },
+    "age": {
+      "unknown": 6.41,
+      "not_applicable": 0.21
+    },
+    "seat_position": {
+      "unknown": 2.32,
+      "other": 2.18,
+      "not_applicable": 0.23
+    },
+    "injury_severity": {
+      "unknown": 2.17,
+      "not_applicable": 5.3
+    },
+    "safety_device": {
+      "unknown": 11.27,
+      "other": 1.21,
+      "not_applicable": 10.25
+    },
+    "user_type": {
+      "unknown": 5.42
+    }
+  },
+  "status": "SUCCESS"
+}
