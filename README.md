@@ -26,6 +26,8 @@ and road surface relate to severity, which road users are killed by age band, an
 | 2020 | 198,745 | 0 | 79,990 | 148,387 | 198,745 | 1,746 |
 | 2021 (French file) | 204,428 | 0 | 83,590 | 156,293 | 204,428 | 1,768 |
 
+Killed persons match Transport Canada's published totals (see `docs/external-reconciliation.md`).
+
 Details: `docs/results.md`, `docs/data-rules.md`, `docs/run_logs/`, `docs/charts/`.
 
 ## Findings from the real data (they shaped the design)

@@ -78,4 +78,4 @@ it does not correct anything. Do not use `vehicles_declared` and `vehicles_obser
 
 ## Unverified
 - Lookup labels and validation domains were verified against the official data dictionary PDF. The dictionary does not list `*`/`**`, `V_ID` 0, or the C_CASE column, which confirms those are undocumented.
-- Killed persons per year (see results.md) have not been compared with Transport Canada published totals.
+- Killed persons per year match Transport Canada's originally published totals exactly; see docs/external-reconciliation.md.
