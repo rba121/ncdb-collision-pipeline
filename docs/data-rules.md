@@ -42,9 +42,39 @@ Real result: **0 rejected rows in 2019, 2020 and 2021.**
 | WARN     | vehicle_ref_unlisted_or_zero         | 0 (PASS)   | 67 (WARN)  | 16 (WARN)  |
 | WARN     | safety_device_unknown_over_20pct     | 0 (PASS)   | 0 (PASS)   | 0 (PASS)   |
 
-Warnings to explain in the README: `vehicles_declared_vs_observed` (declared C_VEHS differs from vehicle ids observed in 406-572 collisions per year; likely
-vehicles with no injured/fatal person do not appear in this person-level file; hypothesis, not verified), `vehicles_declared_conflict` (3 collisions in 2020),
-`vehicle_ref_unlisted_or_zero` (V_ID `*` or `0`).
+## Warning investigation (evidence from the real files; reproduce with `python scripts/investigate_warnings.py`)
+
+### Declared vs observed vehicles (`vehicles_declared_vs_observed`)
+`C_VEHS` (vehicles declared) differs from the number of distinct vehicle ids seen in the person rows in 414 / 406 / 572 collisions
+(2019 / 2020 / 2021), which is 0.39% / 0.51% / 0.68% of collisions.
+
+What the data shows:
+- **Mostly declared > observed**: 411 / 399 / 412 collisions. About three quarters are off by exactly one vehicle.
+- In most of those, the observed vehicle ids are a clean 1..n sequence, so the missing vehicles are the highest-numbered ones
+  (383 / 383 / 397 collisions). In 18 / 13 / 14 collisions no vehicle id is observed at all (only pedestrian or unmatched rows).
+- These collisions have fewer person rows than usual (median 1 vs 2 in 2019 and 2020).
+- **My earlier explanation was wrong**: I guessed that uninjured people are missing from the file. They are not: about 40% of person
+  records are "no injury" (`P_ISEV` = 1) in every year.
+- Weak signal only: collisions with a missing vehicle are more likely to contain no uninjured person at all (64-67% vs 37-39% elsewhere).
+  That fits "some vehicles have no recorded occupants", but it does not prove why.
+- **2021 differs**: 160 collisions have declared < observed (only 3 and 7 in 2019 and 2020). Cause unknown.
+
+Conclusion: **the cause is unknown**. The pipeline keeps the larger of the declared counts and reports the mismatch as a warning;
+it does not correct anything. Do not use `vehicles_declared` and `vehicles_observed` interchangeably.
+
+### The `*`, `**` and `00` values (`vehicle_ref_unlisted_or_zero`, status `unlisted_symbol`)
+- 2020 only: `V_ID` = `*` in 39 rows and `C_VEHS` = `**` in 182 rows. `V_ID` = `00` also appears in 28 rows (2020) and 16 rows (2021).
+  The warning counts of 67 (2020) and 16 (2021) are the `*` rows plus the `00` rows, not `*` alone.
+- Together these touch 8 collisions in 2020 and 6 in 2021 (collisions in which a `*`/`**` or `00` appears); none in 2019.
+- None of these values is in the official data dictionary (`V_ID` allows 01-98, 99 and UU; `C_VEHS` allows 01-98, 99, UU, XX).
+- The rows look like ordinary records: real vehicle types, ages, seat positions and safety devices, not placeholders.
+- Meaning: **unknown**. They may be a masked or overflowed vehicle number, but nothing in the files confirms that.
+- Handling: the rows are kept, the symbol values become null with status `unlisted_symbol` (or `other` vehicle kind for the ids), and
+  the collisions are reported by the warning. They are not rejected.
+
+### Other warnings
+`vehicles_declared_conflict`: 3 collisions in 2020 where `C_VEHS` differs between rows of the same collision (the larger value is kept).
+`real_key_duplicates`: 79 / 180 / 113 collisions where a known vehicle and person id repeat; cause not investigated.
 
 ## Unverified
 - Lookup labels and validation domains were verified against the official data dictionary PDF. The dictionary does not list `*`/`**`, `V_ID` 0, or the C_CASE column, which confirms those are undocumented.
