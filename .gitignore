@@ -9,3 +9,4 @@ data/incoming/*
 __pycache__/
 .pytest_cache/
 spark-warehouse/
+docs/resume-and-interview.md
