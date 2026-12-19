@@ -49,6 +49,8 @@ Ctrl+C stops it. `rm -rf airflow/home` resets Airflow's database and logs (the p
 - Port 8080 busy: stop whatever uses it, or `airflow standalone` will tell you which port it picked.
 
 ## Status
-`airflow dags test` ran all five tasks on the real 2020 and French 2021 files (both reconcile) and a forced missing-input failure.
-Not yet exercised here: the scheduler and web UI path (`airflow standalone`), retry behaviour, and Python 3.10.
+Run in the Airflow UI (`airflow standalone`, Airflow 3.3.2, Python 3.10) on the real 2020 file: all five tasks green, `RECONCILIATION OK`.
+Retries: with `quality/checks.py` temporarily renamed, `validate` failed 3 times (1 + 2 retries), `reconcile_report` ended upstream-failed;
+after restoring the file, clearing `validate` and its downstream task completed the run without repeating the transform.
+`airflow dags test` also ran 2020, the French 2021 file and a missing-input failure.
 AWS tasks (publish to S3, register Athena partitions) are NOT in this DAG; they are added at the AWS step.
