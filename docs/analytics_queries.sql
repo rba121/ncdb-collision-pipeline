@@ -1,4 +1,4 @@
--- Athena queries (run after tables exist and partitions are registered). Untested in Athena; the same logic ran locally (see results.md).
+-- Athena queries (run after tables exist and partitions are registered). Run in Athena on the real data (see docs/athena-results.md).
 -- 1. Fatal share by hour
 SELECT collision_hour, SUM(collisions) AS collisions, SUM(fatal_collisions) AS fatal,
        ROUND(100.0 * SUM(fatal_collisions) / SUM(collisions), 2) AS pct_fatal

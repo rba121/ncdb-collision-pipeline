@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: BUCKET=my-bucket bash scripts/register_partitions.sh 2020   (UNTESTED; tables must exist)
+# Usage: BUCKET=my-bucket bash scripts/register_partitions.sh 2020   (tables must exist)
 set -euo pipefail
 Y="$1"; : "${BUCKET:?set BUCKET to your bucket name}"; DB=ncdb_lake
 declare -A LOC=( [collisions]=curated/collisions [vehicles]=curated/vehicles [persons]=curated/persons

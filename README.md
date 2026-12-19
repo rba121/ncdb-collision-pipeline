@@ -15,7 +15,7 @@ and road surface relate to severity, which road users are killed by age band, an
 | pytest (14 tests, real rows sliced from the files) | Pass |
 | Idempotency (rerun 2020) | Row-level hashes identical |
 | Deliberate failures (month 13; renamed column) | Quarantine of whole collision; loud failure |
-| S3 publish, Glue/Athena DDL and partition scripts | Written, **untested** (no AWS account here) |
+| S3 publish, Glue Data Catalog tables, Athena queries | Run on a real AWS account for 2019-2021; see `docs/athena-results.md` |
 | Airflow DAG (local, Airflow 3.3.2; see `airflow/README.md`) | Run in the Airflow UI on the real 2020 file (all 5 tasks green, reconciliation OK); a deliberately broken task retried 3 times and was recovered by clearing it; also run via `airflow dags test` on 2020, French 2021 and a missing-input failure |
 | Scala port (`spark-scala/`) | Sketch, **not compiled** |
 

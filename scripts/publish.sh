@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: BUCKET=my-bucket bash scripts/publish.sh 2020   (UNTESTED against a real AWS account)
+# Usage: BUCKET=my-bucket bash scripts/publish.sh 2020   (run on a real AWS account)
 set -euo pipefail
 Y="$1"; : "${BUCKET:?set BUCKET to your bucket name}"
 for P in raw/ncdb curated/collisions curated/vehicles curated/persons quarantine/ncdb_rows \
