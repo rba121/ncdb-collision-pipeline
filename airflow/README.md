@@ -52,5 +52,6 @@ Ctrl+C stops it. `rm -rf airflow/home` resets Airflow's database and logs (the p
 Run in the Airflow UI (`airflow standalone`, Airflow 3.3.2, Python 3.10) on the real 2020 file: all five tasks green, `RECONCILIATION OK`.
 Retries: with `quality/checks.py` temporarily renamed, `validate` failed 3 times (1 + 2 retries), `reconcile_report` ended upstream-failed;
 after restoring the file, clearing `validate` and its downstream task completed the run without repeating the transform.
+All three years (2019, 2020, French 2021) were run through the UI and coexist under `data/curated/*/year=YYYY`; rerunning 2020 left `summary_2020.json` identical; a missing input file stopped the run at `check_input`.
 `airflow dags test` also ran 2020, the French 2021 file and a missing-input failure.
 AWS tasks (publish to S3, register Athena partitions) are NOT in this DAG; they are added at the AWS step.
