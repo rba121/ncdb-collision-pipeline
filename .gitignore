@@ -10,3 +10,5 @@ __pycache__/
 .pytest_cache/
 spark-warehouse/
 docs/resume-and-interview.md
+.venv-airflow/
+airflow/home/

@@ -16,7 +16,7 @@ and road surface relate to severity, which road users are killed by age band, an
 | Idempotency (rerun 2020) | Row-level hashes identical |
 | Deliberate failures (month 13; renamed column) | Quarantine of whole collision; loud failure |
 | S3 publish, Glue/Athena DDL and partition scripts | Written, **untested** (no AWS account here) |
-| Airflow DAG + Dockerfile | Written, **untested** |
+| Airflow DAG (local, Airflow 3.3.2; see `airflow/README.md`) | Run via `airflow dags test` on real 2020 and French 2021 files, plus a forced failure; scheduler/UI path not yet exercised |
 | Scala port (`spark-scala/`) | Sketch, **not compiled** |
 
 ## Real run summaries
