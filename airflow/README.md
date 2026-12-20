@@ -77,5 +77,4 @@ Safety checks
 - `athena_reconcile` compares Athena's row counts (collisions, vehicles, persons, by-time total) with the local run summary and fails on any difference.
 - The publish is idempotent: `aws s3 sync --delete` replaces the year's folders, and partitions are registered with IF NOT EXISTS.
 
-Status: the wiring (both DAGs, the chain through the scheduler, the skip path, a forced count mismatch) was tested with a stand-in AWS CLI; the
-publish and Athena steps themselves were run by hand on a real AWS account. Running the DAG against real AWS is the remaining check.
+Status: both DAGs were run in the Airflow UI against a real AWS account: `ncdb_publish_aws` for 2020 (publish, partition registration and Athena count reconciliation all passed) and the chained run from `ncdb_yearly_pipeline` with `publish_to_aws` ticked. The skip path (tick-box off) and a forced count mismatch were tested with a stand-in AWS CLI.
