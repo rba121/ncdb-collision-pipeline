@@ -1,6 +1,7 @@
 """NCDB yearly pipeline, local version (no AWS).
 
 One DAG run processes ONE year: check the input file -> ingest -> transform (PySpark) -> SQL checks -> reconciliation report.
+Optionally (publish_to_aws) it then triggers the ncdb_publish_aws DAG and waits for it.
 Trigger it by hand with a year (the source never updates, so there is no schedule). The DAG only runs commands: the logic
 stays in ingestion/, pipeline/, quality/ and scripts/. Tested with Airflow 3.3.2.
 
@@ -13,6 +14,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from airflow.providers.standard.operators.bash import BashOperator
+from airflow.providers.standard.operators.python import ShortCircuitOperator
+from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
 from airflow.sdk import DAG, Param
 
 PROJECT_DIR = os.environ.get("PROJECT_DIR") or str(Path(__file__).resolve().parents[2])
@@ -30,6 +33,7 @@ with DAG(
     params={
         "year": Param("2020", type="string", enum=["2019", "2020", "2021"], description="Year to process"),
         "french_headers": Param(False, type="boolean", description="Tick for the French 2021 file (renames headers by position)"),
+        "publish_to_aws": Param(False, type="boolean", description="Tick to chain ncdb_publish_aws (S3 + Athena) after the local run"),
     },
     default_args={"retries": 2, "retry_delay": timedelta(minutes=1), "execution_timeout": timedelta(minutes=45)},
     tags=["ncdb", "portfolio", "local"],
@@ -55,4 +59,12 @@ with DAG(
         task_id="reconcile_report", retries=0, cwd=PROJECT_DIR,
         bash_command=f"{PY} scripts/reconcile_report.py {Y}",
     )
-    check_input >> ingest >> transform >> validate >> reconcile
+    aws_enabled = ShortCircuitOperator(
+        task_id="aws_enabled", retries=0,
+        python_callable=lambda params, **_: bool(params.get("publish_to_aws")),   # False -> the AWS steps are skipped
+    )
+    trigger_aws = TriggerDagRunOperator(
+        task_id="trigger_aws_publish", trigger_dag_id="ncdb_publish_aws", conf={"year": Y},
+        wait_for_completion=True, poke_interval=10, allowed_states=["success"], failed_states=["failed"], retries=0,
+    )
+    check_input >> ingest >> transform >> validate >> reconcile >> aws_enabled >> trigger_aws

@@ -54,4 +54,28 @@ Retries: with `quality/checks.py` temporarily renamed, `validate` failed 3 times
 after restoring the file, clearing `validate` and its downstream task completed the run without repeating the transform.
 All three years (2019, 2020, French 2021) were run through the UI and coexist under `data/curated/*/year=YYYY`; rerunning 2020 left `summary_2020.json` identical; a missing input file stopped the run at `check_input`.
 `airflow dags test` also ran 2020, the French 2021 file and a missing-input failure.
-AWS tasks (publish to S3, register Athena partitions) are NOT in this DAG; they are added at the AWS step.
+The AWS steps live in a second DAG, `ncdb_publish_aws` (see the section below).
+
+## Publishing to AWS from Airflow
+Two DAGs: `ncdb_yearly_pipeline` (local) and `ncdb_publish_aws`
+(`check_local_outputs -> check_aws_access -> publish_to_s3 -> register_partitions -> athena_reconcile`).
+
+One-time setup
+```bash
+cp airflow/aws_env.example.sh airflow/aws_env.sh      # git-ignored; edit: AWS_PROFILE, AWS_DEFAULT_REGION (your home region), BUCKET
+python scripts/athena_run.py data/create_tables.sql   # the Athena tables must already exist
+```
+Stop Airflow, then in the terminal where you start it: `source airflow/airflow_env.sh` (it loads `aws_env.sh`) and `airflow standalone`.
+
+Run
+- Trigger `ncdb_publish_aws` with a year (the year must already have been processed locally), or
+- in `ncdb_yearly_pipeline` tick **publish_to_aws**: after `reconcile_report` it triggers `ncdb_publish_aws` and waits for it.
+  Leave it unticked for a local-only run: the AWS tasks are skipped.
+
+Safety checks
+- `check_local_outputs` refuses to publish a year that did not reconcile locally.
+- `athena_reconcile` compares Athena's row counts (collisions, vehicles, persons, by-time total) with the local run summary and fails on any difference.
+- The publish is idempotent: `aws s3 sync --delete` replaces the year's folders, and partitions are registered with IF NOT EXISTS.
+
+Status: the wiring (both DAGs, the chain through the scheduler, the skip path, a forced count mismatch) was tested with a stand-in AWS CLI; the
+publish and Athena steps themselves were run by hand on a real AWS account. Running the DAG against real AWS is the remaining check.

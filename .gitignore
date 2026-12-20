@@ -12,3 +12,4 @@ spark-warehouse/
 docs/resume-and-interview.md
 .venv-airflow/
 airflow/home/
+airflow/aws_env.sh
