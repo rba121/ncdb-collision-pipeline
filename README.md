@@ -22,17 +22,7 @@ Questions it answers (descriptive only, fatal and injury collisions, no causes):
 
 ## Architecture
 
-```
-NCDB CSV (one file per year)
-  -> ingest (checksum, encoding)       -> raw zone (never modified)
-  -> PySpark validate + decode         -> quarantine (rejected collisions + reason)
-                                       -> curated: collisions, vehicles, persons (Parquet)
-                                       -> analytics: 3 summary tables
-  -> SQL quality checks + reconciliation (run summary and checks JSON)
-  -> S3 (partitioned by year) -> Glue Data Catalog -> Athena -> Athena count check vs local summary
-
-Airflow: ncdb_yearly_pipeline (local steps) -> optional trigger -> ncdb_publish_aws (S3, partitions, Athena check)
-```
+![Architecture diagram](docs/architecture.svg)
 
 ## Screenshots
 
