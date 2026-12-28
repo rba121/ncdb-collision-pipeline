@@ -31,6 +31,40 @@ Killed persons match Transport Canada's published totals (see `docs/external-rec
 
 Details: `docs/results.md`, `docs/data-rules.md`, `docs/run_logs/`, `docs/charts/`.
 
+## Screenshots
+
+**Airflow yearly dag all green**
+
+![Airflow yearly dag all green](docs/screenshots/01-airflow-yearly-dag-all-green.png)
+
+**Airflow publish aws dag green**
+
+![Airflow publish aws dag green](docs/screenshots/02-airflow-publish-aws-dag-green.png)
+
+**Airflow athena reconcile log**
+
+![Airflow athena reconcile log](docs/screenshots/03-airflow-athena-reconcile-log.png)
+
+**Airflow retry then recovery**
+
+![Airflow retry then recovery](docs/screenshots/04-airflow-retry-then-recovery.png)
+
+**Athena partition scan comparison**
+
+![Athena partition scan comparison](docs/screenshots/05-athena-partition-scan-comparison.png)
+
+**S3 bucket folders**
+
+![S3 bucket folders](docs/screenshots/06-s3-bucket-folders.png)
+
+**Glue catalog tables**
+
+![Glue catalog tables](docs/screenshots/07-glue-catalog-tables.png)
+
+**Athena query results**
+
+![Athena query results](docs/screenshots/08-athena-query-results.png)
+
 ## Findings from the real data (they shaped the design)
 - 2019 codes are unpadded (`1`), 2020/2021 padded (`01`): codes are normalised on read.
 - `*` / `**` placeholder values in 2020 are undocumented: status `unlisted_symbol`.
