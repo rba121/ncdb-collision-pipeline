@@ -1,93 +1,128 @@
-# NCDB Collision Data Pipeline
+# NCDB Road Collision Data Pipeline
 
-Batch pipeline for Transport Canada's National Collision Database (NCDB): one year per run. It validates and decodes the
-coded, flattened person-level CSV, splits it into **collisions / vehicles / persons**, quarantines invalid collisions,
-builds three summary tables, runs SQL quality checks and writes a reconciliation summary. Built and run on the **real 2019, 2020 and 2021 files**.
+A batch data pipeline for Transport Canada's National Collision Database (NCDB), one year per run. It validates and decodes the coded, person-level CSV files, splits them into **collision, vehicle and person tables**, quarantines invalid collisions with a reason, runs SQL quality checks and reconciliation, and publishes partitioned Parquet to **S3**, queryable in **Athena** through the **Glue Data Catalog**. **Airflow** runs the stages per year.
 
-Business questions (descriptive only; fatal and injury collisions only, no causes): when are fatal collisions most likely, how do weather
-and road surface relate to severity, which road users are killed by age band, and how trustworthy is each field.
+Built and run on the real 2019, 2020 and 2021 files (675,474 person-level records across 269,362 collisions). No synthetic data.
 
-## What is verified and what is not
-| Part | Status |
-|---|---|
-| Ingest, PySpark transform, quarantine, analytics tables, run summaries | Built, run on real 2019/2020/2021, reconciles |
-| SQL quality checks (10 critical, 7 warning) | Run on real output, all critical pass |
-| pytest (14 tests, real rows sliced from the files) | Pass |
-| Idempotency (rerun 2020) | Row-level hashes identical |
-| Deliberate failures (month 13; renamed column) | Quarantine of whole collision; loud failure |
-| S3 publish, Glue Data Catalog tables, Athena queries | Run on a real AWS account for 2019-2021; see `docs/athena-results.md` |
-| Airflow AWS publish DAG (`ncdb_publish_aws`) and optional chain from the yearly DAG | Run in the Airflow UI against the real AWS account; Athena counts reconciled to the local run summary |
-| Airflow DAG (local, Airflow 3.3.2; see `airflow/README.md`) | Run in the Airflow UI on the real 2020 file (all 5 tasks green, reconciliation OK); a deliberately broken task retried 3 times and was recovered by clearing it; also run via `airflow dags test` on 2020, French 2021 and a missing-input failure |
-| Scala port (`spark-scala/`) | Sketch, **not compiled** |
+Questions it answers (descriptive only, fatal and injury collisions, no causes): when are fatal collisions most likely, how do weather and road surface relate to severity, which road users are killed by age band, and how trustworthy is each field.
 
-## Real run summaries
-| Year | Rows in | Rejected | Collisions | Vehicles | Persons | Killed persons |
+## Results
+
+| Year | Source rows | Rejected | Collisions | Vehicles | Persons | Killed persons |
 |---|---|---|---|---|---|---|
 | 2019 | 272,301 | 0 | 105,782 | 201,994 | 272,301 | 1,762 |
 | 2020 | 198,745 | 0 | 79,990 | 148,387 | 198,745 | 1,746 |
 | 2021 (French file) | 204,428 | 0 | 83,590 | 156,293 | 204,428 | 1,768 |
 
-Killed persons match Transport Canada's published totals (see `docs/external-reconciliation.md`).
+- **Reconciliation:** every run checks source = accepted + rejected and that written tables match expected counts; in Athena, row counts for 2020 equal the local run summary (79,990 collisions).
+- **External check:** killed-person totals match Transport Canada's published fatality figures as first published, for all three years ([details](docs/external-reconciliation.md)).
+- **Partition pruning:** the same Athena query scanned 266,477 bytes with `WHERE year = '2020'` and 897,076 bytes without (about 70% less, with all three years loaded).
+- **Quality:** 17 SQL checks (10 critical, 7 warning), 14 pytest tests on real-data slices, idempotent reruns (a rerun produces identical output).
+- Full results and charts: [docs/results.md](docs/results.md), [docs/athena-results.md](docs/athena-results.md).
 
-Details: `docs/results.md`, `docs/data-rules.md`, `docs/run_logs/`, `docs/charts/`.
+## Architecture
+
+```
+NCDB CSV (one file per year)
+  -> ingest (checksum, encoding)       -> raw zone (never modified)
+  -> PySpark validate + decode         -> quarantine (rejected collisions + reason)
+                                       -> curated: collisions, vehicles, persons (Parquet)
+                                       -> analytics: 3 summary tables
+  -> SQL quality checks + reconciliation (run summary and checks JSON)
+  -> S3 (partitioned by year) -> Glue Data Catalog -> Athena -> Athena count check vs local summary
+
+Airflow: ncdb_yearly_pipeline (local steps) -> optional trigger -> ncdb_publish_aws (S3, partitions, Athena check)
+```
 
 ## Screenshots
 
-**Airflow yearly dag all green**
+**Airflow: full run with the AWS publish chained on (all tasks green)**
 
-![Airflow yearly dag all green](docs/screenshots/01-airflow-yearly-dag-all-green.png)
+![Airflow yearly pipeline DAG, all tasks green](docs/screenshots/01-airflow-yearly-dag-all-green.png)
 
-**Airflow publish aws dag green**
-
-![Airflow publish aws dag green](docs/screenshots/02-airflow-publish-aws-dag-green.png)
-
-**Airflow athena reconcile log**
-
-![Airflow athena reconcile log](docs/screenshots/03-airflow-athena-reconcile-log.png)
-
-**Airflow retry then recovery**
-
-![Airflow retry then recovery](docs/screenshots/04-airflow-retry-then-recovery.png)
-
-**Athena partition scan comparison**
+**Athena: same query with and without the partition filter**
 
 ![Athena partition scan comparison](docs/screenshots/05-athena-partition-scan-comparison.png)
 
-**S3 bucket folders**
+**Glue Data Catalog: the six tables**
 
-![S3 bucket folders](docs/screenshots/06-s3-bucket-folders.png)
+![Glue Data Catalog tables](docs/screenshots/07-glue-catalog-tables.png)
 
-**Glue catalog tables**
-
-![Glue catalog tables](docs/screenshots/07-glue-catalog-tables.png)
-
-**Athena query results**
+**Athena: road-user results**
 
 ![Athena query results](docs/screenshots/08-athena-query-results.png)
 
-## Findings from the real data (they shaped the design)
-- 2019 codes are unpadded (`1`), 2020/2021 padded (`01`): codes are normalised on read.
-- `*` / `**` placeholder values in 2020 are undocumented: status `unlisted_symbol`.
-- Rows of a collision are contiguous by the undocumented `C_CASE` column; full-row duplicates are real placeholder people, so no full-row dedupe.
-- The 2021 file has French headers and Windows-1252 encoding: ingest records the encoding, `--rename-by-position` maps headers.
+More: [screenshot gallery](docs/screenshots.md).
 
-## Run it (Ubuntu or WSL2, Python 3.11/3.12, JDK 17)
+## Findings from the real data (they shaped the design)
+- 2019 codes are unpadded (`1`), 2020 and 2021 padded (`01`): codes are normalised on read.
+- An undocumented `C_CASE` column groups the rows of each collision, and rows of a collision are contiguous.
+- Identical-looking rows are different people (placeholder records), so there is no full-row deduplication; every record is kept with a row sequence per collision.
+- Undocumented `*`, `**` and `00` values exist in 2020 and 2021; they get status `unlisted_symbol` and are reported by a warning. Their meaning is unknown.
+- The 2021 file has French headers and Windows-1252 encoding: ingest records the encoding and headers are renamed by position.
+- Declared vs observed vehicle counts disagree in 0.4-0.7% of collisions; the cause is unknown and documented rather than guessed ([docs/data-rules.md](docs/data-rules.md)).
+
+## Data model
+
+| Table | One row per | Key |
+|---|---|---|
+| collisions | collision | case_id |
+| vehicles | vehicle in a collision | case_id + vehicle_ref |
+| persons | source record (includes placeholder rows) | case_id + row_seq |
+
+Every decoded field has a value and a status (known, unknown, not provided, other, not applicable, unlisted symbol, missing), so unknown and not-applicable data stays measurable instead of collapsing to null. Invalid rows quarantine their whole collision with a rejection reason. Details: [docs/data-rules.md](docs/data-rules.md), [docs/design-decisions.md](docs/design-decisions.md).
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Languages | Python, SQL (Spark SQL, Athena), Bash |
+| Processing | PySpark 3.5 (local mode), pandas, PyArrow, Parquet |
+| Orchestration | Apache Airflow 3.3 (two DAGs, retries, failure gating, DAG chaining) |
+| Cloud | AWS S3, Glue Data Catalog, Athena, IAM (least-privilege user), AWS CLI |
+| Quality | pytest, SQL checks, reconciliation scripts |
+| Tooling | Git and GitHub, Make, matplotlib, Ubuntu |
+
+## Run it (Ubuntu, Python 3.10+, JDK 17)
+
 ```bash
+sudo apt install -y openjdk-17-jdk python3-venv
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-# put the three source CSVs in data/incoming/ as ncdb_2019.csv, ncdb_2020.csv, ncdb_2021.csv
+# download the three yearly CSVs from the Open Canada NCDB page and copy them as:
+#   data/incoming/ncdb_2019.csv  ncdb_2020.csv  ncdb_2021.csv   (2021 is the French file)
 make ingest && make run && make check && make test && make results
 ```
-Per year: `python -m pipeline.run_year --year 2020` (add `--rename-by-position` for the French file), then `python quality/checks.py 2020`.
-AWS: set `BUCKET`, create tables with `python scripts/make_ddl.py 2020 BUCKET`, then `bash scripts/publish.sh 2020` and `bash scripts/register_partitions.sh 2020`.
+
+One year at a time: `python -m pipeline.run_year --year 2020` (add `--rename-by-position` for the French file), then `python quality/checks.py 2020`.
+
+**Airflow** (separate local virtualenv): see [airflow/README.md](airflow/README.md).
+
+**AWS** (use one region for everything):
+- Create an S3 bucket and set `BUCKET`, `AWS_PROFILE` and `AWS_DEFAULT_REGION`.
+- Publish a year: `bash scripts/publish.sh 2020`
+- Generate the table definitions: `python scripts/make_ddl.py 2020 $BUCKET > data/create_tables.sql`
+- Create the Glue database and tables in Athena: `python scripts/athena_run.py data/create_tables.sql`
+- Register the year's partitions: `bash scripts/register_partitions.sh 2020`
+- Run the example queries: [docs/analytics_queries.sql](docs/analytics_queries.sql)
 
 ## Layout
-`ingestion/` profile and register raw files | `pipeline/` transform and runner | `quality/` SQL checks | `reference/` code lookup |
-`scripts/` AWS scripts, DDL, results | `airflow/` DAG | `spark-scala/` sketch | `tests/` pytest + real-row fixtures | `docs/` rules, decisions, results.
+- `ingestion/` registers and profiles the raw files
+- `pipeline/` PySpark transform and runner
+- `quality/` SQL quality checks
+- `reference/` code lookup, verified against the official data dictionary
+- `scripts/` AWS, Athena and reporting scripts
+- `airflow/` DAGs and setup
+- `tests/` pytest and real-row fixtures
+- `docs/` rules, decisions, results and screenshots
 
 ## Limitations
-Fatal/injury collisions only; no province, location or exact date; static data; 2020-2021 are COVID years; large unknown/other/not-applicable shares
-(safety device is about 21% special codes in 2021); one year is ~200-270k rows, so Spark is more than needed (used to learn scalable patterns).
-Code labels were verified against the official NCDB data dictionary (2022 PDF), which is itself out of date (no C_CASE column, no `*` codes).
+- Fatal and injury collisions only; a subset of fields; no province, location or exact date. Static data (no new releases planned).
+- 2020 and 2021 are COVID years, so no trend conclusions are drawn.
+- Large unknown, other or not-applicable shares in some fields (for example the safety device field is about 21% special codes in 2021).
+- One year is about 200,000 to 270,000 rows, so Spark is more than needed; it was used to learn patterns that scale.
+- Athena bills a 10 MB minimum per query, so the 70% reduction demonstrates pruning, not cost savings at this size.
+- Killed-person totals are compared with Transport Canada's figures as first published; later editions revised some years, and both come from the same database, so the match checks the pipeline rather than the police data.
 
 ## Data and licence
-NCDB, Transport Canada, via Open Canada. Contains information licensed under the Open Government Licence - Canada. Raw data is not committed.
+National Collision Database, Transport Canada, via Open Canada. Contains information licensed under the Open Government Licence - Canada. Raw data is not committed to this repository.

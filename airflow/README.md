@@ -1,4 +1,4 @@
-# Running the NCDB pipeline with Airflow (local, no Docker, no AWS)
+# Running the NCDB pipeline with Airflow (local)
 
 The DAG `ncdb_yearly_pipeline` processes ONE year per run:
 `check_input -> ingest -> transform (PySpark) -> validate (SQL checks) -> reconcile_report`.
